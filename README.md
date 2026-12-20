@@ -1,16 +1,48 @@
-# React + Vite
+# Chess Master
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full chess app in the browser: play Stockfish, then review the finished game move by move with classifications and an eval graph.
 
-Currently, two official plugins are available:
+**Live:** not currently hosted.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 + Vite, Tailwind CSS 4
+- `chess.js` for legal moves, `react-chessboard` for the board
+- Stockfish (WASM build in `public/stockfish.js` + `stockfish.wasm`) running in a Web Worker
+- Zustand for game state
+- PWA manifest and service worker
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## The interesting problem: turning a UCI engine stream into a game review
 
-## Expanding the ESLint configuration
+Stockfish talks in plain text lines: `info depth 18 multipv 1 score cp 34 pv e2e4 e7e5 ...`. `src/hooks/useStockfish.js` runs the engine in a worker and parses those lines into score, mate distance, principal variation and multipv index, so the UI gets an eval bar, three engine lines and a best-move hint without freezing the board.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The same hook replays a finished game position by position, compares each played move against the engine's choice, and labels it brilliant, excellent, good, inaccuracy, mistake or blunder. `GameAnalysis` and `EvalGraph` turn that data into the review screen, and clicking a point on the graph jumps to that move.
+
+## Features
+
+- Play against Stockfish at selectable skill levels, or two players on one board
+- Legal move handling, castling, en passant and a promotion picker (via chess.js)
+- Evaluation bar, engine lines, hint button
+- Game review with per-move classification, accuracy summary and clickable eval graph
+- Opening detection from the move list
+- Game clock, captured pieces, move history, move sounds
+- PGN export and import
+- Installable PWA
+
+## Local setup
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build
+```
+
+On Windows, `Play Chess.bat` starts the dev server.
+
+## Screenshots
+
+None committed in this repo yet.
+
+## License
+
+No license file, so all rights reserved.
