@@ -2,7 +2,7 @@
 
 A full chess app in the browser: play Stockfish, then review the finished game move by move with classifications and an eval graph.
 
-**Live:** not currently hosted.
+**Live:** https://chess-master-rouge.vercel.app
 
 ## Stack
 
